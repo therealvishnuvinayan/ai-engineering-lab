@@ -33,20 +33,35 @@ class ChatBot:
         self.messages.append({"role": "user", "content": message})
 
         response = self.llm.chat.completions.create(
-            model="openai/gpt-oss-20b", messages=self.messages
+            model=os.getenv("GROK_OPEN_AI_MODEL"), messages=self.messages, stream=True
         )
 
-        return_response = response.choices[0].message.content
-        self.messages.append({"role": "assistant", "content": return_response})
+        response_text = ""
 
-        self.total_tokens += response.usage.total_tokens
-        self.input_tokens += response.usage.prompt_tokens
-        self.output_tokens += response.usage.completion_tokens
+        for chunk in response:
+            if chunk.choices:
+                delta = chunk.choices[0].delta.content
+                if delta:
+                    print(delta, end="", flush=True)
+                    response_text += delta
 
-        return return_response
+            if chunk.usage:
+                self.total_tokens += chunk.usage.total_tokens
+                self.input_tokens += chunk.usage.prompt_tokens
+                self.output_tokens += chunk.usage.completion_tokens
+
+        # return_response = response.choices[0].message.content
+        # self.messages.append({"role": "assistant", "content": return_response})
+
+        # self.total_tokens += response.usage.total_tokens
+        # self.input_tokens += response.usage.prompt_tokens
+        # self.output_tokens += response.usage.completion_tokens
+
+        # return return_response
+        return response
 
     def chat(self):
-        encoding = AutoTokenizer.from_pretrained(os.getenv('HF_MODEL'))
+        encoding = AutoTokenizer.from_pretrained(os.getenv("HF_MODEL"))
         while True:
             user_input = input("Ask something: (type q to terminate): ").strip().lower()
 
@@ -56,15 +71,14 @@ class ChatBot:
             token_count = len(encoding.encode(user_input))
 
             if token_count > 10:
-                print('Your prompt exceeded the limit. try a shorter one please.')
+                print("Your prompt exceeded the limit. try a shorter one please.")
                 continue
 
             if self.total_tokens > 300:
-                print('Unfortunately you exceeded the token limit for today')
+                print("Unfortunately you exceeded the token limit for today")
                 break
 
-            bot_response = self.chatbot(user_input)
-            print(bot_response)
+            self.chatbot(user_input)
 
     def report(self):
         for message in self.messages:
