@@ -1,5 +1,5 @@
 import os
-
+import time
 import dotenv
 from transformers import AutoTokenizer
 from openai import OpenAI
@@ -28,7 +28,18 @@ class ChatBot:
         self.input_tokens = 0
         self.output_tokens = 0
 
-    def chatbot(self, message):
+    def trim_messages(self, max_number = 4): 
+        if len(self.messages) < max_number:
+            return 
+
+        system_messages = [m for m in self.messages if m['role'] == 'system']
+        other_messages = [m for m in self.messages if m['role'] != 'system']
+
+        trimmed_messages = other_messages[-max_number:]
+
+        self.messages = [*system_messages, *trimmed_messages]
+
+    def bot(self, message):
 
         self.messages.append({"role": "user", "content": message})
 
@@ -44,6 +55,7 @@ class ChatBot:
                 if delta:
                     print(delta, end="", flush=True)
                     response_text += delta
+                    time.sleep(0.05)
 
             if chunk.usage:
                 self.total_tokens += chunk.usage.total_tokens
@@ -57,8 +69,13 @@ class ChatBot:
         # self.input_tokens += response.usage.prompt_tokens
         # self.output_tokens += response.usage.completion_tokens
 
-        # return return_response
-        return response
+        self.messages.append({
+            'role': 'assistant',
+            'content': response_text
+        })
+
+        self.trim_messages()
+        return response_text
 
     def chat(self):
         encoding = AutoTokenizer.from_pretrained(os.getenv("HF_MODEL"))
@@ -74,11 +91,11 @@ class ChatBot:
                 print("Your prompt exceeded the limit. try a shorter one please.")
                 continue
 
-            if self.total_tokens > 300:
+            if self.total_tokens > 10000:
                 print("Unfortunately you exceeded the token limit for today")
                 break
 
-            self.chatbot(user_input)
+            self.bot(user_input)
 
     def report(self):
         for message in self.messages:
