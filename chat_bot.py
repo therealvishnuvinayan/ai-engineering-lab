@@ -53,7 +53,12 @@ class ChatBot:
             if user_input == "q":
                 print("your session ended. Thank you.")
                 break
-            print(len(encoding.encode(user_input)))
+            token_count = len(encoding.encode(user_input))
+
+            if token_count > 10:
+                print('Your prompt exceeded the limit. try a shorter one please.')
+                continue
+            
             bot_response = self.chatbot(user_input)
             print(bot_response)
 
