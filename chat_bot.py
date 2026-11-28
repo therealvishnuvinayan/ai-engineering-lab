@@ -1,7 +1,7 @@
 import os
 
 import dotenv
-import tiktoken
+from transformers import AutoTokenizer
 from openai import OpenAI
 
 dotenv.load_dotenv()
@@ -46,7 +46,7 @@ class ChatBot:
         return return_response
 
     def chat(self):
-        encoding = tiktoken.get_encoding("cl100k_base")
+        encoding = AutoTokenizer.from_pretrained(os.getenv('HF_MODEL'))
         while True:
             user_input = input("Ask something: (type q to terminate): ").strip().lower()
 
@@ -58,7 +58,11 @@ class ChatBot:
             if token_count > 10:
                 print('Your prompt exceeded the limit. try a shorter one please.')
                 continue
-            
+
+            if self.total_tokens > 300:
+                print('Unfortunately you exceeded the token limit for today')
+                break
+
             bot_response = self.chatbot(user_input)
             print(bot_response)
 
