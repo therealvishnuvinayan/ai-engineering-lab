@@ -28,16 +28,48 @@ class ChatBot:
         self.input_tokens = 0
         self.output_tokens = 0
 
-    def trim_messages(self, max_number = 4): 
-        if len(self.messages) < max_number:
-            return 
+        self.iteration = 0
 
-        system_messages = [m for m in self.messages if m['role'] == 'system']
-        other_messages = [m for m in self.messages if m['role'] != 'system']
+    def trim_messages(self, max_number=4):
+        if len(self.messages) < max_number:
+            return
+
+        system_messages = [m for m in self.messages if m["role"] == "system"]
+        other_messages = [m for m in self.messages if m["role"] != "system"]
 
         trimmed_messages = other_messages[-max_number:]
 
         self.messages = [*system_messages, *trimmed_messages]
+
+    def summarize_messages(self):
+        if self.iteration % 5 != 0:
+            return
+
+        system_messages = [m for m in self.messages if m["role"] == "system"]
+        other_messages = [m for m in self.messages if m["role"] != "system"]
+
+        early_messages, last_messages = (other_messages[0:5], other_messages[5:])
+
+        response = self.llm.chat.completions.create(
+            model=os.getenv("GROK_OPEN_AI_MODEL"),
+            messages=[
+                {
+                    "role": "system",
+                    "content": "Summarize these messages concisely, keeping the key facts and decisions",
+                },
+                *early_messages,
+            ],
+        )
+
+        summarized_message = {
+            'role': 'system',
+            'content': f'''This is a summary of the five early messages:
+            {response.choices[0].message.content}
+            '''
+        }
+
+        self.messages = [*system_messages, summarized_message, *last_messages]
+        print('summarisation was succesful')
 
     def bot(self, message):
 
@@ -69,12 +101,11 @@ class ChatBot:
         # self.input_tokens += response.usage.prompt_tokens
         # self.output_tokens += response.usage.completion_tokens
 
-        self.messages.append({
-            'role': 'assistant',
-            'content': response_text
-        })
+        self.messages.append({"role": "assistant", "content": response_text})
 
-        self.trim_messages()
+        # self.trim_messages()
+        self.iteration += 1
+        self.summarize_messages()
         return response_text
 
     def chat(self):
@@ -87,7 +118,7 @@ class ChatBot:
                 break
             token_count = len(encoding.encode(user_input))
 
-            if token_count > 10:
+            if token_count > 100:
                 print("Your prompt exceeded the limit. try a shorter one please.")
                 continue
 
