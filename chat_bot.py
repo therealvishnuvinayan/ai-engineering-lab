@@ -1,6 +1,7 @@
 import os
 
 import dotenv
+import tiktoken
 from openai import OpenAI
 
 dotenv.load_dotenv()
@@ -45,13 +46,14 @@ class ChatBot:
         return return_response
 
     def chat(self):
+        encoding = tiktoken.get_encoding("cl100k_base")
         while True:
             user_input = input("Ask something: (type q to terminate): ").strip().lower()
 
             if user_input == "q":
                 print("your session ended. Thank you.")
                 break
-
+            print(len(encoding.encode(user_input)))
             bot_response = self.chatbot(user_input)
             print(bot_response)
 
@@ -60,7 +62,7 @@ class ChatBot:
             print(message)
         print(f"Consumed tokens: {self.total_tokens}")
 
-        print(f'$ {(self.input_tokens * 0.05 + self.output_tokens * 0.08) / 10_00_000}')
+        print(f"$ {(self.input_tokens * 0.05 + self.output_tokens * 0.08) / 10_00_000}")
 
 
 def main():
