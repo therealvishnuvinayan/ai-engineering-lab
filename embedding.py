@@ -30,8 +30,13 @@ def main():
     ]
 
     query = 'I am feeling great today'
-    closest_sentence = find_closest(query, sentences)
-    print(closest_sentence)
+    # closest_sentence = find_closest(query, sentences)
+    # print(closest_sentence)
+    embeddings = model.encode(sentences)
+    query_embedding = model.encode(query)
+
+    results = util.semantic_search(query_embedding, embeddings, top_k=2)
+    print(results)
 
 if __name__ == "__main__":
     main()
