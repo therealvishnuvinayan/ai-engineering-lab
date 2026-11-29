@@ -1,6 +1,7 @@
 import os
 import dotenv
 from openai import OpenAI
+from transformers import pipeline
 
 dotenv.load_dotenv()
 
@@ -8,9 +9,11 @@ dotenv.load_dotenv()
 class Analyzer:
     def __init__(self):
 
-        self.llm = OpenAI(
-            api_key=os.getenv("GROK_API_KEY"), base_url="https://api.groq.com/openai/v1"
-        )
+        # self.llm = OpenAI(
+        #     api_key=os.getenv("GROK_API_KEY"), base_url="https://api.groq.com/openai/v1"
+        # )
+
+        self.classifier = pipeline("zero-shot-classification", model="typeform/distilbert-base-uncased-mnli")
 
         self.messages = [
             {
@@ -29,18 +32,21 @@ class Analyzer:
         ]
 
     def sentiment_analysis(self, text):
-        response = self.llm.chat.completions.create(
-            model=os.getenv("GROK_OPEN_AI_MODEL"),
-            temperature=0.1,
-            messages=[*self.messages, {"role": "user", "content": text}],
-        )
-
-        return response.choices[0].message.content
+        # response = self.llm.chat.completions.create(
+        #     model=os.getenv("GROK_OPEN_AI_MODEL"),
+        #     temperature=0.1,
+        #     messages=[*self.messages, {"role": "user", "content": text}],
+        # )
+        # return response.choices[0].message.content
+        
+        labels = ['finance', 'health', 'sports']
+        result = self.classifier(text, candidate_labels = labels)
+        return result
 
 
 def main():
     analyzer = Analyzer()
-    sentiment = analyzer.sentiment_analysis("the movie is boring")
+    sentiment = analyzer.sentiment_analysis("fitness activity is good for health")
     print(sentiment)
 
 
