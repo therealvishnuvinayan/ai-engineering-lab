@@ -3,6 +3,7 @@ import os
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain.agents import create_agent
+from langchain_tavily import TavilySearch
 
 dotenv.load_dotenv()
 
@@ -15,6 +16,7 @@ def get_weather(city: str) -> dict:
     print('get weather called')
     return { 'city': city, 'weather': 'sunny, 22C'}
 
+search_tool = TavilySearch(max_results = 1)
 class Agent:
     def __init__(self):
         self.llm = ChatGroq(model=os.getenv("GROQ_OPEN_AI_MODEL"), temperature=0.5)
@@ -23,7 +25,7 @@ class Agent:
 
         self.agent = create_agent(
             model=self.llm,
-            tools=[get_weather]
+            tools=[get_weather, search_tool]
         )
 
     def chat_loop(self):
