@@ -2,15 +2,29 @@ import dotenv
 import os
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain.agents import create_agent
 
 dotenv.load_dotenv()
 
+def get_weather(city: str) -> dict:
+    
+    ''' get the current weather for a city.
+    Arg:
+    city: the name of the city
+    '''
+    print('get weather called')
+    return { 'city': city, 'weather': 'sunny, 22C'}
 
 class Agent:
     def __init__(self):
         self.llm = ChatGroq(model=os.getenv("GROQ_OPEN_AI_MODEL"), temperature=0.5)
 
-        self.messages = [SystemMessage("Give short answers")]
+        self.messages = [SystemMessage("Give short answers. Use the provided tools when needed")]
+
+        self.agent = create_agent(
+            model=self.llm,
+            tools=[get_weather]
+        )
 
     def chat_loop(self):
         while True:
@@ -22,14 +36,14 @@ class Agent:
 
             self.messages.append(HumanMessage(user_input))
 
-            response = self.llm.invoke(self.messages)
+            response = self.agent.invoke({'messages': self.messages})
 
-            self.messages.append(response)
+            self.messages.append(response['messages'][-1])
 
-            print(response.content)
+            print(response['messages'][-1].content)
 
 
-def main():
+def main():      
     agent = Agent()
     agent.chat_loop()
 
