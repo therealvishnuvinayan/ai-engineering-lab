@@ -10,7 +10,7 @@ class Analyzer:
     def __init__(self):
 
         # self.llm = OpenAI(
-        #     api_key=os.getenv("GROK_API_KEY"), base_url="https://api.groq.com/openai/v1"
+        #     api_key=os.getenv("GROQ_API_KEY"), base_url="https://api.groq.com/openai/v1"
         # )
 
         self.classifier = pipeline("zero-shot-classification", model="typeform/distilbert-base-uncased-mnli")
@@ -33,7 +33,7 @@ class Analyzer:
 
     def sentiment_analysis(self, text):
         # response = self.llm.chat.completions.create(
-        #     model=os.getenv("GROK_OPEN_AI_MODEL"),
+        #     model=os.getenv("GROQ_OPEN_AI_MODEL"),
         #     temperature=0.1,
         #     messages=[*self.messages, {"role": "user", "content": text}],
         # )

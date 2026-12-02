@@ -76,12 +76,12 @@ uv sync --locked
 Create a `.env` file in the repository root and replace the placeholder values:
 
 ```dotenv
-GROK_API_KEY=your_groq_api_key
-GROK_OPEN_AI_MODEL=your_groq_chat_model_id
+GROQ_API_KEY=your_groq_api_key
+GROQ_OPEN_AI_MODEL=your_groq_chat_model_id
 HF_MODEL=your_hugging_face_tokenizer_repository_id
 ```
 
-The existing variable names use `GROK`, but the code connects to **Groq** at `https://api.groq.com/openai/v1`. Use those variable names exactly as shown. `.env` is excluded by the repository's `.gitignore`.
+The existing variable names use `GROQ`, but the code connects to **Groq** at `https://api.groq.com/openai/v1`. Use those variable names exactly as shown. `.env` is excluded by the repository's `.gitignore`.
 
 `HF_MODEL` is used only by the chatbot to load a tokenizer for its input-length check. Choose a tokenizer compatible with your selected chat model; the LLM response itself comes from Groq.
 

@@ -11,7 +11,7 @@ class ChatBot:
     def __init__(self):
 
         self.llm = OpenAI(
-            api_key=os.getenv("GROK_API_KEY"), base_url="https://api.groq.com/openai/v1"
+            api_key=os.getenv("Q_API_KEY"), base_url="https://api.groq.com/openai/v1"
         )
 
         self.messages = [
@@ -51,7 +51,7 @@ class ChatBot:
         early_messages, last_messages = (other_messages[0:5], other_messages[5:])
 
         response = self.llm.chat.completions.create(
-            model=os.getenv("GROK_OPEN_AI_MODEL"),
+            model=os.getenv("GROQ_OPEN_AI_MODEL"),
             messages=[
                 {
                     "role": "system",
@@ -76,7 +76,7 @@ class ChatBot:
         self.messages.append({"role": "user", "content": message})
 
         response = self.llm.chat.completions.create(
-            model=os.getenv("GROK_OPEN_AI_MODEL"), messages=self.messages, stream=True
+            model=os.getenv("GROQ_OPEN_AI_MODEL"), messages=self.messages, stream=True
         )
 
         response_text = ""

@@ -11,7 +11,7 @@ from openai import OpenAI
 dotenv.load_dotenv()
 
 client = OpenAI(
-    api_key=os.getenv("GROK_API_KEY"), base_url="https://api.groq.com/openai/v1"
+    api_key=os.getenv("GROQ_API_KEY"), base_url="https://api.groq.com/openai/v1"
 )
 
 model = HuggingFaceEmbeddings(
@@ -51,7 +51,7 @@ def llm(query, context):
         ]
     
     response = client.chat.completions.create(
-                model=os.getenv("GROK_OPEN_AI_MODEL"),
+                model=os.getenv("GROQ_OPEN_AI_MODEL"),
                 messages=messages,
                 temperature=0.7
             )
