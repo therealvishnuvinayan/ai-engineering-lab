@@ -1,7 +1,7 @@
 import os
 import dotenv
 from langchain_groq import ChatGroq
-from langchain_core.prompts import PromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 
 dotenv.load_dotenv()
 
@@ -12,20 +12,34 @@ class Agent:
 
     def chat(self):
 
-        template = '''Dear {user_name}
-        Apologizing for the bad experience, we will set and appointment to
-        further discuss your problem
+        # template = """Dear {user_name}
+        # Apologizing for the bad experience, we will set and appointment to
+        # further discuss your problem
 
-        Sincerly
-        {brand_name}
-        '''
+        # Sincerly
+        # {brand_name}
+        # """
 
-        prompt = PromptTemplate(input_variables=['user_name', 'brand_name'], template=template)
-        formatted_prompt = prompt.format(user_name='Vishnu', brand_name='neon')
+        # prompt = PromptTemplate(
+        #     input_variables=["user_name", "brand_name"], template=template
+        # )
+        # formatted_prompt = prompt.format(user_name="Vishnu", brand_name="neon")
 
-        response = self.llm.invoke(formatted_prompt)
-        print(response.content)
+        # response = self.llm.invoke(formatted_prompt)
+        # print(response.content)
 
+        prompt = ChatPromptTemplate.from_messages([
+            ('system', 'you are a translator from {original} to {translated}'),
+            ('human', '{input}')
+        ])
+
+        messages = prompt.format_messages(
+            original='English',
+            translated='Malayalam',
+            input='I love you'
+        )
+
+        print(messages)
 
 def main():
     agent = Agent()
