@@ -28,18 +28,25 @@ class Agent:
         # response = self.llm.invoke(formatted_prompt)
         # print(response.content)
 
-        prompt = ChatPromptTemplate.from_messages([
-            ('system', 'you are a translator from {original} to {translated}'),
-            ('human', '{input}')
-        ])
-
-        messages = prompt.format_messages(
-            original='English',
-            translated='Malayalam',
-            input='I love you'
+        prompt = ChatPromptTemplate.from_messages(
+            [
+                ("system", "you are a translator from {original} to {translated}"),
+                ("human", "{input}"),
+            ]
         )
 
-        print(messages)
+        # messages = prompt.format_messages(
+        #     original="English", translated="Malayalam", input="I love you"
+        # )
+
+        chain = prompt | self.llm
+
+        response = chain.invoke(
+            {"original": "English", "translated": "Malayalam", "input": "I love you"}
+        )
+
+        print(response.content)
+
 
 def main():
     agent = Agent()
