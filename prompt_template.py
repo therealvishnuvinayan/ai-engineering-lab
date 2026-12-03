@@ -1,7 +1,8 @@
 import os
 import dotenv
 from langchain_groq import ChatGroq
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 dotenv.load_dotenv()
 
@@ -28,9 +29,17 @@ class Agent:
         # response = self.llm.invoke(formatted_prompt)
         # print(response.content)
 
+        history = [
+            HumanMessage("I am tired"),
+            AIMessage(">>>Ich bin müde<<<"),
+            HumanMessage("I am angry"),
+            AIMessage(">>>Ich bin wütend<<<"),
+        ]
+
         prompt = ChatPromptTemplate.from_messages(
             [
                 ("system", "you are a translator from {original} to {translated}"),
+                MessagesPlaceholder(variable_name="conversation_history"),
                 ("human", "{input}"),
             ]
         )
@@ -42,7 +51,12 @@ class Agent:
         chain = prompt | self.llm
 
         response = chain.invoke(
-            {"original": "English", "translated": "Malayalam", "input": "I love you"}
+            {
+                "original": "English",
+                "translated": "German",
+                "input": "I love you",
+                "conversation_history": history,
+            }
         )
 
         print(response.content)
