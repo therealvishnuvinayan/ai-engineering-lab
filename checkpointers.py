@@ -8,6 +8,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 dotenv.load_dotenv()
 
+
 class Agent:
     def __init__(self):
         self.llm = ChatGroq(model=os.getenv("GROQ_OPEN_AI_MODEL"), temperature=0.5)
@@ -17,31 +18,40 @@ class Agent:
         self.agent = create_agent(
             model=self.llm,
             tools=[],
-            system_prompt='Give short answers',
-            checkpointer=InMemorySaver()
+            system_prompt="Give short answers",
+            checkpointer=InMemorySaver(),
         )
 
     def chat_loop(self):
+
+        active_session = "session_1"
+
         while True:
-            user_input = input("Ask something: (type q to terminate): ").strip().lower()
+            user_input = input(
+                f"({active_session}) Ask something: (type q to terminate or ch to change sessions): "
+            ).strip()
 
             if user_input == "q":
                 print("your session ended. Thank you.")
                 break
 
-            config = {
-                'configurable': {
-                    'thread_id': 'session_1'
-                }
-            }
+            if user_input == "ch":
+                active_session = (
+                    "session_2" if active_session == "session_1" else "session_1"
+                )
+                print("session changed")
+                continue
 
-            response = self.agent.invoke({
-                'messages': [HumanMessage(content=user_input)]
-            }, config=config)
+            config = {"configurable": {"thread_id": active_session}}
 
-            print(response['messages'][-1].content)
+            response = self.agent.invoke(
+                {"messages": [HumanMessage(content=user_input)]}, config=config
+            )
 
-def main():      
+            print(response["messages"][-1].content)
+
+
+def main():
     agent = Agent()
     agent.chat_loop()
 
