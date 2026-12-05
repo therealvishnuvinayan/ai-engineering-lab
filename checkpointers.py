@@ -4,6 +4,7 @@ import dotenv
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
+
 # from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres import PostgresSaver
 
@@ -51,12 +52,15 @@ class Agent:
 
             print(response["messages"][-1].content)
 
+        config_history = {"configurable": {"thread_id": "session_1"}}
+
+        state = self.agent.get_state(config_history)
+        print(state.values['messages'])
 
 def main():
-    db_url = os.environ['DATABASE_URL']
-    
+    db_url = os.environ["DATABASE_URL"]
+
     with PostgresSaver.from_conn_string(db_url) as checkpointer:
-        
         checkpointer.setup()
         agent = Agent(checkpointer)
         agent.chat_loop()
