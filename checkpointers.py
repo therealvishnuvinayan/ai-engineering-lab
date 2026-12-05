@@ -7,6 +7,7 @@ from langchain_groq import ChatGroq
 
 # from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres import PostgresSaver
+import uuid
 
 dotenv.load_dotenv()
 
@@ -58,6 +59,7 @@ class Agent:
         print(state.values['messages'])
 
 def main():
+    print(str(uuid.uuid4()))
     db_url = os.environ["DATABASE_URL"]
 
     with PostgresSaver.from_conn_string(db_url) as checkpointer:
