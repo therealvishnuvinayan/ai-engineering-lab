@@ -8,6 +8,7 @@ from langchain_groq import ChatGroq
 # from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres import PostgresSaver
 import uuid
+from langchain.agents.middleware import SummarizationMiddleware
 
 dotenv.load_dotenv()
 
@@ -23,6 +24,13 @@ class Agent:
             tools=[],
             system_prompt="Give short answers",
             checkpointer=checkpointer,
+            middleware=[
+                SummarizationMiddleware(
+                    model=self.llm,
+                    trigger=('tokens', 100),
+                    keep=('messages', 5)
+                )
+            ]
         )
 
     def chat_loop(self):
